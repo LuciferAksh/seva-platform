@@ -34,7 +34,7 @@ Synthetic text, image and voice integration reports are labeled by their reporte
 
 ## Remaining limitations
 
-- Approved SMTP/sender configuration is still required for general public signup verification, password reset delivery and operational email notifications. Existing provisioned coordinator accounts can sign in. Do not disable email verification to work around mail setup.
+- Email delivery was connected on 3 November 2026 using Brevo Free and the verified Seva sender. Supabase uses custom SMTP on port 587. Render uses a separate API key restricted to transactional email. Brevo delivery events confirmed both a Supabase password-reset email and a notification sent through the deployed backend outbox. New signup confirmation uses the same SMTP configuration; a complete new-user signup/confirmation browser run remains unverified.
 - Free Render servers can sleep; Supabase and Groq have free-tier limits. No paid upgrades were selected.
 - No migration of old Firebase users, Firestore records or Google Storage attachments has been performed. The old GCP deployment remains intact.
 - AI output remains advisory. Dispatch and completion approval remain human decisions. Complete a real delivery-photo acceptance check before operational use.
