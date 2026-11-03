@@ -28,11 +28,18 @@ export async function signIn(email: string, password: string) {
   if (error) throw error;
 }
 
-export async function signUp(email: string, password: string, name: string) {
+export async function signUp(email: string, password: string, name: string, preferences: string[] = []) {
   if (!supabase) throw new Error('Supabase configuration is missing.');
-  const { error } = await supabase.auth.signUp({ email, password,
-    options: { data: { display_name: name }, emailRedirectTo: `${window.location.origin}/verify-email` },
+  const { data, error } = await supabase.auth.signUp({ email, password,
+    options: { data: { display_name: name, help_preferences: preferences }, emailRedirectTo: `${window.location.origin}/verify-email` },
   });
+  if (error) throw error;
+  if (data.session) throw new Error('Email verification must be enabled before volunteer registration can continue.');
+}
+
+export async function verifySignupCode(email: string, token: string) {
+  if (!supabase) throw new Error('Supabase configuration is missing.');
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' });
   if (error) throw error;
 }
 

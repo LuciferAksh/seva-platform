@@ -24,7 +24,7 @@ class Store:
     def create_volunteer(self,signup,uid):
         record=Volunteer(id=uid,name=signup.name[:100],email=signup.email.lower(),phone=signup.phone,
             locality=signup.locality[:120],coordinates={'lat':signup.lat or 0,'lng':signup.lng or 0},
-            skills=signup.skills,languages=signup.languages,availability='available',reliability_score=.8)
+            skills=signup.skills,help_preferences=signup.help_preferences,languages=signup.languages,availability='available',reliability_score=.8)
         existing=self.repo.get('volunteers',uid)
         if existing:return Volunteer(**existing['body'])
         self.repo.write([change('volunteers',record)])

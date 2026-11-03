@@ -29,3 +29,11 @@ main{padding:23px 34px 0;max-width:1720px;margin:auto}.mode-banner{border:1px so
 html,body,#root{width:100%;max-width:100%;overflow-x:clip}.bottom-grid,.panel,.operations-grid,.team-strip{min-width:0}
 
 .draft-actions{display:flex;flex-direction:column;gap:8px;padding:12px 0}.report-audio{width:100%;margin:0 0 20px}
+
+.help-preferences { border: 0; padding: 0; margin: 0; min-width: 0; }
+.help-preferences legend { font-weight: 650; font-size: 14px; margin-bottom: 6px; }
+.help-preference-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.help-preference-options label { display: flex; align-items: center; gap: 9px; padding: 12px; border: 1px solid #dbe4d9; border-radius: 10px; font-size: 13px; cursor: pointer; }
+.help-preference-options label:has(input:checked) { background: #edf4e9; border-color: #285e48; }
+.help-preference-options input { accent-color: #285e48; width: 17px; height: 17px; flex-shrink: 0; }
+@media(max-width: 460px) { .help-preference-options { grid-template-columns: 1fr; } }

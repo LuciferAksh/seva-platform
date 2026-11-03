@@ -13,8 +13,8 @@ export interface Need {
 }
 export interface Match { volunteer_id: string; volunteer_name: string; score: number; explanation: string }
 export interface Volunteer { id: string; name: string; email?: string|null; phone?: string|null; locality: string;
- coordinates: Coordinates; skills: string[]; languages: string[]; availability: 'available'|'busy'|'offline'; reliability_score: number }
-export interface VolunteerSignupInput { name: string; email: string; phone?: string; locality: string; skills: string[]; languages: string[]; lat?: number; lng?: number }
+ coordinates: Coordinates; skills: string[]; help_preferences?: string[]; languages: string[]; availability: 'available'|'busy'|'offline'; reliability_score: number }
+export interface VolunteerSignupInput { name: string; email: string; phone?: string; locality: string; skills: string[]; help_preferences?: string[]; languages: string[]; lat?: number; lng?: number }
 export interface Assignment { id: string; need_id: string; volunteer_id: string; volunteer_name: string;
  match_score: number; match_reason: string; status: 'assigned'|'completed'; created_at: string }
 export interface Completion { id: string; need_id: string; volunteer_id: string; notes: string; media_uri: string;

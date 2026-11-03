@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 NeedCategory = Literal["food", "medical", "shelter", "education", "water", "other"]
 SourceType = Literal["text", "voice", "image"]
+HelpPreference = Literal['water', 'food', 'medical', 'emergency', 'shelter', 'education', 'logistics']
 
 
 class Coordinates(BaseModel):
@@ -59,6 +60,7 @@ class Volunteer(BaseModel):
     locality: str
     coordinates: Coordinates
     skills: list[str]
+    help_preferences: list[HelpPreference] = Field(default_factory=list, max_length=7)
     languages: list[str]
     availability: Literal["available", "busy", "offline"]
     reliability_score: float = Field(ge=0, le=1)
@@ -70,6 +72,7 @@ class VolunteerSignup(BaseModel):
     phone: str | None = Field(default=None,max_length=30)
     locality: str = Field(min_length=1,max_length=120)
     skills: list[str] = Field(min_length=1,max_length=20)
+    help_preferences: list[HelpPreference] = Field(default_factory=list, max_length=7)
     languages: list[str] = Field(min_length=1,max_length=20)
     lat: float | None = Field(default=None,ge=-90,le=90)
     lng: float | None = Field(default=None,ge=-180,le=180)

@@ -23,6 +23,20 @@ class SecurityFlows(unittest.TestCase):
  def test_all_private_routes_require_token(self):
   for path in ['/api/dashboard','/api/needs','/api/volunteers','/api/assignments','/api/summary']:
    self.assertEqual(self.client.get(path).status_code,401,path)
+ def test_help_preferences_persist_and_affect_matching(self):
+  from app.models import VolunteerSignup
+  from app.matching import score_volunteer
+  from app.models import Volunteer
+  profile=VolunteerSignup(name='QA volunteer',email='qa@example.org',locality='Chennai',skills=['distribution'],help_preferences=['water','emergency'],languages=['English'],lat=13,lng=80)
+  created=store.create_volunteer(profile,'qa-preferences')
+  self.assertEqual(store.repo.get('volunteers','qa-preferences')['body']['help_preferences'],['water','emergency'])
+  need=store.get_need('need-demo-1').model_copy(deep=True)
+  need.extraction.category='water';need.extraction.urgency_level=3
+  need.extraction.required_skills=['distribution']
+  other=created.model_copy(update={'help_preferences':['food']})
+  self.assertGreater(score_volunteer(need,created).score,score_volunteer(need,other).score)
+  legacy=created.model_dump();legacy.pop('help_preferences')
+  self.assertEqual(Volunteer.model_validate(legacy).help_preferences,[])
  def test_volunteer_cannot_read_directory_or_assign(self):
   self.assertEqual(self.client.get('/api/volunteers',headers=self.vol).status_code,403)
   self.assertEqual(self.client.post('/api/assignments',json={'need_id':'need-demo-1','volunteer_id':'vol-asha'},headers=self.vol).status_code,403)
