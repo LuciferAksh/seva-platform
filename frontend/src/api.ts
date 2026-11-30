@@ -86,7 +86,7 @@ export async function reviewCompletion(id:string,approved:boolean,confirmedPeopl
  const data=demo(),need=data.needs.find(n=>n.id===id),completion=data.completions.find(c=>c.need_id===id),assignment=data.assignments.find(a=>a.need_id===id);
  if(!need||!completion||!assignment||need.status!=='pending_review')throw new Error('This review is no longer pending.');
  need.status=approved?'completed':'assigned';completion.review_status=approved?'approved':'rejected';
- if(approved&&confirmedPeople!==undefined)completion.verified_people=confirmedPeople;
+ if(approved)completion.verified_people=confirmedPeople??null;
  if(approved){assignment.status='completed';const vol=data.volunteers.find(v=>v.id===assignment.volunteer_id);if(vol)vol.availability='available';}
  save(data);return completion;
 }

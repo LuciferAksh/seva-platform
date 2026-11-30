@@ -85,7 +85,8 @@ class Store:
         if not nr or not cr or not ar or nr['body']['status']!='pending_review':raise HTTPException(409,'No pending review for this report')
         need=NeedReport(**nr['body']);completion=CompletionLog(**cr['body']);assignment=AssignmentRecord(**ar['body'])
         need.status='completed' if approved else 'assigned';completion.review_status='approved' if approved else 'rejected'
-        if approved and confirmed_people is not None:completion.verified_people=confirmed_people
+        # AI estimates never become confirmed impact through an empty form.
+        if approved:completion.verified_people=confirmed_people
         changes=[change('needs',need,nr['version']),change('completions',completion,cr['version'])]
         if approved:
             assignment.status='completed';changes.append(change('assignments',assignment,ar['version']))

@@ -37,3 +37,5 @@ html,body,#root{width:100%;max-width:100%;overflow-x:clip}.bottom-grid,.panel,.o
 .help-preference-options label:has(input:checked) { background: #edf4e9; border-color: #285e48; }
 .help-preference-options input { accent-color: #285e48; width: 17px; height: 17px; flex-shrink: 0; }
 @media(max-width: 460px) { .help-preference-options { grid-template-columns: 1fr; } }
+
+.facility-results a{display:flex;align-items:center;justify-content:space-between;gap:12px}.facility-results strong,.facility-results small{display:block}.facility-results small{font-size:11px;line-height:1.6;color:var(--muted);text-transform:capitalize}.facility-search-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.facility-search-links a{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--green)}

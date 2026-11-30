@@ -107,6 +107,24 @@ class SecurityFlows(unittest.TestCase):
   r=self.client.post('/api/completions/need-demo-1/review',json={'approved':True,'confirmed_people':12},headers=self.admin)
   self.assertEqual(r.status_code,200,r.text);self.assertEqual(store.summary().people_helped,12)
 
+ def test_ai_count_requires_explicit_human_confirmation(self):
+  store.assign_need('need-demo-1','vol-asha')
+  store.mark_complete('need-demo-1','vol-asha','Synthetic test','private-test-photo',verified_people=27,verification_reasoning='AI estimate')
+  r=self.client.post('/api/completions/need-demo-1/review',json={'approved':True},headers=self.admin)
+  self.assertEqual(r.status_code,200,r.text)
+  self.assertIsNone(r.json()['verified_people'])
+  self.assertEqual(store.summary().people_helped,0)
+  self.assertEqual(self.client.post('/api/completions/need-demo-1/review',json={'approved':True},headers=self.admin).status_code,409)
+  self.assertEqual(store.repo.get('volunteers','vol-asha')['body']['availability'],'available')
+
+ def test_facility_lookup_is_scoped_to_visible_reports(self):
+  from unittest.mock import patch
+  with patch('app.services.facilities.nearby_facilities',return_value=[]) as lookup:
+   self.assertEqual(self.client.get('/api/needs/need-demo-1/facilities',headers=self.vol).status_code,404)
+   lookup.assert_not_called()
+   self.assertEqual(self.client.get('/api/needs/need-demo-1/facilities',headers=self.admin).status_code,200)
+   lookup.assert_called_once()
+
  def test_oversized_body_is_rejected_early(self):
   response=self.client.post('/api/public/reports/upload',content=b'x',headers={'Content-Length':str(13*1024*1024)})
   self.assertEqual(response.status_code,413)
