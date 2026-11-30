@@ -48,6 +48,11 @@ class SecurityFlows(unittest.TestCase):
   self.assertGreaterEqual(a.json()['report']['extraction']['urgency_level'],8)
   self.assertIsNone(extract_need('Somewhere not known needs food').coordinates)
   self.assertEqual(extract_need('food',structured={'urgency_level':10}).urgency_level,10)
+
+ def test_city_names_never_become_confirmed_dispatch_coordinates(self):
+  self.assertIsNone(extract_need('Need food in Chennai').coordinates)
+  pinned=extract_need('Need food in Chennai',lat=28.458,lng=77.507)
+  self.assertEqual(pinned.coordinates.lat,28.458)
  def test_assignment_completion_and_review(self):
   r=self.client.post('/api/assignments',json={'need_id':'need-demo-1','volunteer_id':'vol-asha'},headers=self.admin);self.assertEqual(r.status_code,200,r.text)
   self.assertEqual(self.client.post('/api/assignments',json={'need_id':'need-demo-1','volunteer_id':'vol-rohan'},headers=self.admin).status_code,409)

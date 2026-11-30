@@ -111,6 +111,14 @@ def nearby_facilities(lat, lng):
     items = _lookup(round(lat, 2), round(lng, 2), int(time.time() // 3600))
     ranked = [dict(item, distance_meters=round(haversine_km(lat, lng, item['lat'], item['lng']) * 1000)) for item in items]
     ranked = sorted((item for item in ranked if item['distance_meters'] <= RADIUS_METERS), key=lambda item: item['distance_meters'])
+    unique = []
+    for item in ranked:
+        # Some hospitals are mapped as both a building and a separate POI.
+        if any(item['kind'] == other['kind']
+               and item['name'].split()[0].casefold() == other['name'].split()[0].casefold()
+               and haversine_km(item['lat'], item['lng'], other['lat'], other['lng']) < .02 for other in unique):
+            continue
+        unique.append(item)
     # Keep hospitals visible even when many nearer pharmacies are mapped.
     return sorted([item for kind in ('hospital', 'clinic', 'pharmacy')
-                   for item in [r for r in ranked if r['kind'] == kind][:3]], key=lambda item: item['distance_meters'])
+                   for item in [r for r in unique if r['kind'] == kind][:3]], key=lambda item: item['distance_meters'])

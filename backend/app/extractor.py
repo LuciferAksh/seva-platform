@@ -89,7 +89,8 @@ def infer_location(
     lowered = text.lower()
     for label, coordinates in LOCATION_HINTS.items():
         if label in lowered:
-            return label.title(), coordinates
+            # A city/neighbourhood name is not a confirmed dispatch pin.
+            return explicit_label or label.title(), None
 
     if explicit_label:
         clean_explicit = explicit_label.strip()

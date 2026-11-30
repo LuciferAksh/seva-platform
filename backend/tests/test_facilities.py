@@ -65,3 +65,10 @@ class FacilitiesBoundary(unittest.TestCase):
         with patch('app.services.facilities.httpx.get', return_value=self.response({'elements': []})) as call:
             self.assertEqual(nearby_facilities(28.46, 77.51), [])
         self.assertEqual(call.call_count, 1)
+
+    def test_duplicate_hospital_building_and_poi_do_not_use_two_slots(self):
+        items = [{'name': 'Yatharth Hospital', 'kind': 'hospital', 'lat': 28.45166, 'lng': 77.50964},
+                 {'name': 'Yatharth Wellness Hospital', 'kind': 'hospital', 'lat': 28.45171, 'lng': 77.50966},
+                 {'name': 'Separate Hospital', 'kind': 'hospital', 'lat': 28.46, 'lng': 77.51}]
+        with patch('app.services.facilities._lookup', return_value=items):
+            self.assertEqual(len(nearby_facilities(28.46, 77.51)),2)
