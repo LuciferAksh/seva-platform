@@ -57,6 +57,13 @@ class IntelligenceBoundary(unittest.TestCase):
                 self.ai.transcribe(b'synthetic', 'voice.webm', 'audio/webm')
         self.assertEqual(caught.exception.status_code, 503)
 
+    def test_ai_objection_is_advisory_and_never_supplies_an_impact_count(self):
+        with patch('app.services.intelligence.httpx.post', return_value=self.response('{"is_valid_delivery":false,"verified_people":9,"reasoning":"Synthetic image"}')):
+            count, reason = self.ai.audit(b'synthetic', 'image/png')
+        self.assertIsNone(count)
+        self.assertIn('flagged', reason)
+        self.assertIn('Coordinator', reason)
+
 
 if __name__ == '__main__':
     unittest.main()

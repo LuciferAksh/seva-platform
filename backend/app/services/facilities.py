@@ -2,7 +2,9 @@
 from functools import lru_cache
 import logging
 import math
+import os
 import time
+from threading import Lock
 import httpx
 from fastapi import HTTPException
 from ..matching import haversine_km
@@ -13,6 +15,48 @@ ENDPOINTS = (
     'https://overpass-api.de/api/interpreter',
 )
 RADIUS_METERS = 5000
+_search_lock = Lock()
+_last_search = 0.0
+
+
+def _hospital_search(lat, lng):
+    """Limited best-match search, never a complete POI download.
+
+    Single-instance global 1 request/second limit; enclosing cache is hourly.
+    Operator can disable/switch the provider through NOMINATIM_SEARCH_URL.
+    """
+    global _last_search
+    url = os.getenv('NOMINATIM_SEARCH_URL', 'https://nominatim.openstreetmap.org/search')
+    if not url:
+        raise ValueError('Hospital search disabled')
+    dy = 6000 / 111320
+    dx = min(180, dy / max(.01, math.cos(math.radians(lat))))
+    with _search_lock:
+        pause = 1.05 - (time.monotonic() - _last_search)
+        if pause > 0:
+            time.sleep(pause)
+        _last_search = time.monotonic()
+        response = httpx.get(url, params={
+            'amenity': 'hospital', 'format': 'jsonv2', 'limit': 10, 'bounded': 1,
+            'viewbox': f'{max(-180,lng-dx)},{min(90,lat+dy)},{min(180,lng+dx)},{max(-90,lat-dy)}',
+        }, headers={'User-Agent': 'SevaCommunityCoordination/0.3 (https://seva-community-demo.onrender.com)'},
+            timeout=httpx.Timeout(8, connect=3))
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, list):
+        raise ValueError('Invalid hospital search response')
+    items = []
+    for place in payload:
+        try:
+            y, x = float(place['lat']), float(place['lon'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not math.isfinite(y) or not math.isfinite(x) or not -90 <= y <= 90 or not -180 <= x <= 180:
+            continue
+        if place.get('name'):
+            items.append({'name': str(place['name'])[:200], 'lat': y, 'lng': x,
+                          'kind': 'hospital', 'source': 'nominatim', 'address': None})
+    return items
 
 
 @lru_cache(maxsize=128)
@@ -56,6 +100,10 @@ def _lookup(lat, lng, window):
             return items
         except (httpx.HTTPError, ValueError, TypeError):
             logger.warning('Facility provider unavailable: %s', endpoint)
+    try:
+        return _hospital_search(lat, lng)
+    except (httpx.HTTPError, ValueError, TypeError):
+        logger.warning('Hospital search fallback unavailable')
     raise HTTPException(503, 'Facility directory is temporarily unavailable. Try again or use the map searches below.')
 
 

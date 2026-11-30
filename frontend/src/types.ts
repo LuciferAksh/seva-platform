@@ -1,7 +1,7 @@
 export type NeedCategory = 'food' | 'medical' | 'shelter' | 'education' | 'water' | 'other';
 export type Role = 'admin' | 'volunteer';
 export interface Coordinates { lat: number; lng: number }
-export interface NearbyFacility { name: string; lat: number; lng: number; kind?: 'hospital'|'clinic'|'pharmacy'; address?: string; distance_meters?: number }
+export interface NearbyFacility { name: string; lat: number; lng: number; kind?: 'hospital'|'clinic'|'pharmacy'; source?: 'nominatim'; address?: string; distance_meters?: number }
 export interface Need {
  id: string; source_type: 'text'|'voice'|'image'; original_text: string; reporter_name: string;
  extraction: { category: NeedCategory; urgency_level: number; people_affected: number; location_label: string;

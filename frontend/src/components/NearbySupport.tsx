@@ -17,9 +17,10 @@ export default function NearbySupport({ needId, coords }: { needId: string; coor
   const area = `${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
   return <section className="detail-section facilities-section" aria-label="Nearby medical support">
     <button className="text-button" disabled={finding} onClick={() => void lookup()}><MapPin size={14} />{finding ? 'Looking up support…' : facilities || error ? 'Retry nearby facility lookup' : 'Find nearby hospitals & pharmacies'}</button>
-    <p className="hint">OpenStreetMap directory within 5 km of the report pin. Distances are straight-line estimates; confirm opening hours and services locally.</p>
+    <p className="hint">Facilities mapped within 5 km of the report pin. Distances are straight-line estimates; confirm opening hours and services locally. Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>.</p>
     <div aria-live="polite" aria-busy={finding}>
       {error && <p className="warning-note">{error}</p>}
+      {facilities?.some(f => f.source === 'nominatim') && <p className="hint">Limited hospital search results from Nominatim while the main directory is unavailable. This is not a complete list; use map searches for other services.</p>}
       {facilities && <div className="facility-results">{facilities.length ? facilities.map((facility, i) => <a key={`${facility.name}-${i}`} href={`https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`} target="_blank" rel="noreferrer">
         <span><strong>{facility.name}</strong><small>{facility.kind || 'Medical facility'}{facility.distance_meters !== undefined ? ` · ${(facility.distance_meters / 1000).toFixed(1)} km` : ''}{facility.address ? ` · ${facility.address}` : ''}</small></span><ArrowUpRight size={15} />
       </a>) : <p className="hint">No named facilities were mapped within 5 km. This does not mean no services exist. Try a map search.</p>}</div>}

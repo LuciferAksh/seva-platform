@@ -29,12 +29,20 @@ class FacilitiesBoundary(unittest.TestCase):
         self.assertNotIn('28.458', call.call_args.kwargs['params']['data'])
 
     def test_runtime_error_is_not_an_empty_success_and_failures_can_retry(self):
-        with patch('app.services.facilities.httpx.get', return_value=self.response({'elements': [], 'remark': 'runtime error'})) as call:
+        with patch('app.services.facilities.httpx.get', return_value=self.response({'elements': [], 'remark': 'runtime error'})) as call, patch('app.services.facilities._hospital_search', side_effect=ValueError):
             for _ in range(2):
                 with self.assertRaises(HTTPException) as caught:
                     nearby_facilities(28.46, 77.51)
                 self.assertEqual(caught.exception.status_code, 503)
         self.assertEqual(call.call_count, 4)
+
+    def test_hospital_search_fallback_is_labelled_and_cached(self):
+        places = [{'name': 'QA hospital', 'lat': '28.46', 'lon': '77.51'}]
+        with patch('app.services.facilities.httpx.get', side_effect=[self.response({},503), self.response({},503), self.response(places)]) as call:
+            result = nearby_facilities(28.46,77.51)
+            self.assertEqual(result,nearby_facilities(28.46,77.51))
+        self.assertEqual(call.call_count,3)
+        self.assertEqual(result[0]['source'],'nominatim')
 
     def test_nearest_of_each_kind_and_radius_filter(self):
         items = [{'name': f'Pharmacy {i}', 'kind': 'pharmacy', 'lat': 28.46 + i / 10000, 'lng': 77.51} for i in range(6)]
