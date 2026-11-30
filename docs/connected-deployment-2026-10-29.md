@@ -1,5 +1,7 @@
 # Connected Seva deployment — 29 October 2026
 
+The later [30 November pitch verification](pitch-readiness-2026-11-30.md) records the current hospital-lookup fixes, live completion workflow, signup evidence and pilot limitations. Statements below describe the earlier deployment.
+
 ## Resources and configuration
 
 - Frontend: https://seva-community-demo.onrender.com, Render static site `srv-dbhjvlou01pc73bh8nmg`.
